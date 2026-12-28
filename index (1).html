@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sakin Off-Road</title>
+<meta name="claude:search" content="Telefonda oynanan 3D off-road sürüş oyunu. Cip tepeli ve ağaçlı arazide direksiyon, gaz ve fren tuşlarıyla sürülür; sakin serbest mod, 500 metrelik yarış modu ve PeerJS ile online oda kodlu arkadaşlarla oynama özelliği vardır.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#e9b48a;font:600 16px system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block}
+button{position:fixed;z-index:2;font:inherit;border:0;border-radius:16px;color:#fff;background:#0007}
+#m{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;padding:12px 16px}
+#k{top:calc(env(safe-area-inset-top,0px) + 10px);left:134px;padding:12px 14px}
+#s{top:calc(env(safe-area-inset-top,0px) + 60px);left:12px;padding:8px 12px;font-size:14px}
+#tr{top:calc(env(safe-area-inset-top,0px) + 104px);left:12px;padding:8px 12px;font-size:14px}
+#mpBtn{top:calc(env(safe-area-inset-top,0px) + 148px);left:12px;padding:8px 12px;font-size:14px;background:#1f6f9cdd}
+#gearBox{position:fixed;z-index:2;right:14px;top:calc(env(safe-area-inset-top,0px) + 58px);display:flex;align-items:center;gap:7px}
+#gearBox button{position:static;padding:9px 13px;min-width:42px;background:#101820bb}
+#gear{min-width:58px;text-align:center;padding:9px 10px;background:#0009;border-radius:12px;text-shadow:0 1px 4px #000}
+#t{position:fixed;z-index:2;top:calc(env(safe-area-inset-top,0px) + 20px);right:14px;text-shadow:0 1px 4px #000}
+#mpBadge{position:fixed;z-index:2;right:14px;top:calc(env(safe-area-inset-top,0px) + 106px);padding:6px 10px;border-radius:12px;background:#0009;font-size:13px;display:none}
+.p{bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:20%;height:76px}
+#l{left:3%;font-size:28px}#r{left:25%;font-size:28px}#b{right:25%}#g{right:3%;background:#c2571add}
+.on{filter:brightness(1.8)}
+#err{position:fixed;top:110px;left:12px;right:12px;z-index:9;background:#a00c;padding:10px;border-radius:10px;font:13px monospace;display:none;white-space:pre-wrap}
+#difficultyOverlay,#mpOverlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:#07111ddd;backdrop-filter:blur(7px)}
+#difficultyOverlay[hidden],#mpOverlay[hidden]{display:none}
+.difficulty-panel{width:min(820px,100%);padding:22px;border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(145deg,#203344f5,#101923f5);box-shadow:0 18px 60px #0009}
+.mp-panel{width:min(480px,100%);padding:22px;border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(145deg,#1d3348f7,#0e1824f7);box-shadow:0 18px 60px #0009;text-align:center}
+.difficulty-title{margin:0 0 18px;text-align:center;font-size:clamp(21px,4vw,30px);font-weight:850}
+.difficulty-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.difficulty-card{position:static;z-index:auto;width:100%;min-height:150px;padding:17px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:2px solid #ffffff20;border-radius:17px;background:#ffffff12;text-align:center;white-space:normal;transition:transform .12s,background .12s}
+.difficulty-card:active{transform:scale(.97);background:#ffffff25}
+.difficulty-card strong{font-size:22px}
+.difficulty-card span{font-size:14px;line-height:1.4;font-weight:550;color:#e2edf5}
+.difficulty-card.easy{border-color:#65c98b80}
+.difficulty-card.medium{border-color:#e7c66c80}
+.difficulty-card.hard{border-color:#ee777780}
+.difficulty-cancel{position:static;display:block;margin:16px auto 0;padding:10px 22px;background:#ffffff20}
+.mp-row{display:flex;gap:8px;margin-top:12px;justify-content:center;align-items:center}
+.mp-btn{position:static;padding:12px 16px;border-radius:14px;background:#2679a8;font-weight:750;flex:1}
+.mp-btn.alt{background:#c2571a}
+.mp-btn.gray{background:#ffffff22}
+.mp-input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid #ffffff33;background:#09131dcc;color:#fff;font:800 18px ui-monospace,monospace;text-align:center;letter-spacing:3px;text-transform:uppercase;outline:none;touch-action:auto;user-select:text;-webkit-user-select:text}
+.mp-code-box{margin:14px 0 8px;padding:12px;border-radius:16px;background:#08121caa;border:1px dashed #69b8e688}
+.mp-code{font:900 30px ui-monospace,monospace;letter-spacing:6px;color:#ffd27d;user-select:all;-webkit-user-select:all}
+.mp-status{margin-top:10px;font-size:14px;color:#cfe7f7;min-height:20px;line-height:1.4}
+@media(max-width:620px){.difficulty-panel{padding:16px;max-height:calc(100dvh - 30px);overflow:auto}.difficulty-cards{grid-template-columns:1fr;gap:9px}.difficulty-card{min-height:82px;padding:12px;gap:5px}.difficulty-card strong{font-size:19px}.difficulty-card span{font-size:13px}}
+</style></head><body>
+<div id="err"></div>
+<div id="difficultyOverlay" hidden>
+ <div class="difficulty-panel" role="dialog" aria-modal="true" aria-labelledby="difficultyTitle">
+  <div class="difficulty-title" id="difficultyTitle">Yarış zorluğunu seç</div>
+  <div class="difficulty-cards">
+   <button class="difficulty-card easy" data-difficulty="easy"><strong>Kolay</strong><span>Çok kolay! Sürüş hatası yapsan bile kazanırsın.</span></button>
+   <button class="difficulty-card medium" data-difficulty="medium"><strong>Orta</strong><span>Sürüş hatası yapmazsan kazanırsın. Rakibin hızı aynı kalır.</span></button>
+   <button class="difficulty-card hard" data-difficulty="hard"><strong>Zor</strong><span>Çok rekabetli! Rakip senden yalnızca 5 km/sa yavaş gider. Yaklaşık 1 saniyelik farkla kazanman gerekir.</span></button>
+  </div>
+  <button class="difficulty-cancel" id="cancelRace">Vazgeç</button>
+ </div>
+</div>
+
+<div id="mpOverlay" hidden>
+ <div class="mp-panel" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
+  <div class="difficulty-title" id="mpTitle" style="margin-bottom:10px">Arkadaşınla Oyna</div>
+  <div style="font-size:14px;color:#d6e9f5;margin-bottom:14px">Oda kurup 5 haneli kodu arkadaşına gönder veya onun kodunu girip katıl.</div>
+  <div class="mp-row">
+   <button class="mp-btn" id="mpCreateBtn">Oda Kur</button>
+  </div>
+  <div class="mp-code-box" id="mpCodeBox" hidden>
+   <div style="font-size:12px;color:#9cc9e6;margin-bottom:4px">ODA KODU</div>
+   <div class="mp-code" id="mpCodeVal">-----</div>
+   <div class="mp-row" style="margin-top:8px">
+    <button class="mp-btn gray" id="mpCopyBtn" style="padding:8px 12px;font-size:14px">Kodu Kopyala</button>
+   </div>
+  </div>
+  <div class="mp-row" style="margin-top:16px">
+   <input class="mp-input" id="mpJoinInput" type="text" maxlength="5" placeholder="KODU GİR" autocomplete="off" autocapitalize="characters">
+   <button class="mp-btn alt" id="mpJoinBtn" style="flex:0 0 110px">Katıl</button>
+  </div>
+  <div class="mp-status" id="mpStatus">Hazır.</div>
+  <div class="mp-row" id="mpRoomActions" style="margin-top:14px" hidden>
+   <button class="mp-btn" id="mpStartRaceBtn">Yarışı Başlat</button>
+   <button class="mp-btn gray" id="mpLeaveBtn">Odadan Çık</button>
+  </div>
+  <button class="difficulty-cancel" id="mpCloseBtn">Kapat</button>
+ </div>
+</div>
+
+<button id="m">Yarış modu</button>
+<button id="k">Karlı harita</button>
+<button id="s">Ses: Açık</button>
+<button id="tr">Vites: Otomatik</button>
+<button id="mpBtn">Arkadaşla Oyna</button>
+<div id="gearBox">
+ <button id="down" aria-label="Vites küçült">−</button>
+ <div id="gear">D · 1</div>
+ <button id="up" aria-label="Vites büyüt">+</button>
+</div>
+<div id="t"></div>
+<div id="mpBadge"></div>
+<button class="p" id="l">◀</button><button class="p" id="r">▶</button><button class="p" id="b">Fren</button><button class="p" id="g">Gaz</button>
+<script>
+window.onerror=(msg,url,line)=>{const e=document.getElementById('err');e.style.display='block';e.textContent='Hata: '+msg+' (satır '+line+')'};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),K={};
+const R=new THREE.WebGLRenderer({antialias:true});document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#e9b48a');S.fog=new THREE.Fog('#e9b48a',60,140);
+const C=new THREE.PerspectiveCamera(65,1,.1,300);
+function size(){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const hemi=new THREE.HemisphereLight('#cfe0ff','#5a3a20',.45);S.add(hemi);
+const sun=new THREE.DirectionalLight('#ffd9a0',.8);sun.position.set(30,25,20);S.add(sun);
+
+let snowMap=false;
+const skyTexDesert=(()=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const k=cv.getContext('2d'),g=k.createLinearGradient(0,0,0,512);
+ [[0,'#1f3566'],[.3,'#5f7fb5'],[.45,'#f2a878'],[.5,'#e9b48a'],[.56,'#8a6a50'],[1,'#3a2a1e']].forEach(s=>g.addColorStop(...s));k.fillStyle=g;k.fillRect(0,0,1024,512);
+ const glow=(x,y,r,sy,c)=>{k.save();k.translate(x,y);k.scale(1,sy);const q=k.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,c);q.addColorStop(1,c.slice(0,7)+'00');k.fillStyle=q;k.fillRect(-r,-r,2*r,2*r);k.restore()};
+ for(let i=0;i<90;i++)glow(40+Math.random()*944,120+Math.random()*100,20+Math.random()*50,.3,i%3?'#ffd8c066':'#8a6c9066');
+ glow(608,156,110,1,'#ffd9a0cc');glow(608,156,22,1,'#ffffffff');
+ const t=new THREE.CanvasTexture(cv);t.mapping=THREE.EquirectangularReflectionMapping;return t})();
+
+const skyTexSnow=(()=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const k=cv.getContext('2d'),g=k.createLinearGradient(0,0,0,512);
+ [[0,'#466794'],[.35,'#9bb8d9'],[.52,'#dce8f5'],[.62,'#b8cce0'],[1,'#7d96b0']].forEach(s=>g.addColorStop(...s));k.fillStyle=g;k.fillRect(0,0,1024,512);
+ const t=new THREE.CanvasTexture(cv);t.mapping=THREE.EquirectangularReflectionMapping;return t})();
+
+const pmrem=new THREE.PMREMGenerator(R);
+const envDesert=pmrem.fromEquirectangular(skyTexDesert).texture;
+const envSnow=pmrem.fromEquirectangular(skyTexSnow).texture;
+
+let seed=1;
+const hash=(i,j)=>{const n=Math.sin(i*127.1+j*311.7+seed)*43758.5453;return n-Math.floor(n)};
+function noise(x,z){const i=Math.floor(x),j=Math.floor(z),f=x-i,g=z-j,u=f*f*(3-2*f),w=g*g*(3-2*g);
+ const p=hash(i,j),q=hash(i+1,j),r=hash(i,j+1),s=hash(i+1,j+1);
+ return p+(q-p)*u+(r-p)*w+(p-q-r+s)*u*w-.5}
+
+const roadX=z=>{const t=Math.min(1,Math.max(0,z/40));return (Math.sin(z*.014)*14+Math.cos(z*.006)*6)*t};
+function roadBlend(x,z){const d=Math.abs(x-roadX(z));return 1-Math.max(0,Math.min(1,(d-5.2)/3.8))}
+const rawH=(x,z)=>noise(x/28,z/28)*8+noise(x/11,z/11)*2.4+noise(x/4,z/4)*.4;
+const h=(x,z)=>{const base=rawH(x,z),b=roadBlend(x,z);if(b<=0)return base;
+ const rBase=Math.max(-1.4,rawH(roadX(z),z)*.45);return base*(1-b)+rBase*b};
+
+const mat=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+const mesh=(g,c,p,x,y,z)=>{const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z);p.add(m);return m};
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const geo=new THREE.PlaneGeometry(300,300,100,100);geo.rotateX(-Math.PI/2);
+const land=mesh(geo,'#8a6238',S,0,0,0);land.frustumCulled=false;
+{const N=128,cv=document.createElement('canvas');cv.width=cv.height=N;const k=cv.getContext('2d'),im=k.createImageData(N,N);
+ const W=Array.from({length:24},()=>{const i=Math.round(Math.random()*14-7),j=Math.round(Math.random()*14-7)||3;return[i,j,Math.random()*6.3,1/Math.hypot(i,j)]});
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let dx=0,dy=0;for(const[i,j,p,m]of W){const d=-Math.sin(6.2832*(i*x+j*y)/N+p)*m*.28;dx+=d*i;dy+=d*j}
+  const l=Math.hypot(dx,dy,1),o=(y*N+x)*4;im.data.set([128-dx/l*127,128+dy/l*127,128+127/l,255],o)}
+ k.putImageData(im,0,0);const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(100,100);tex.anisotropy=8;
+ const rv=document.createElement('canvas');rv.width=rv.height=N;const rk=rv.getContext('2d'),ri=rk.createImageData(N,N);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=6.2832*x/N,v=6.2832*y/N,n=Math.sin(u+2*Math.sin(v))+Math.sin(2*v-u+1.7);
+  const g=n>.9?70:215+Math.random()*40;ri.data.set([g,g,g,255],(y*N+x)*4)}
+ rk.putImageData(ri,0,0);const rough=new THREE.CanvasTexture(rv);rough.wrapS=rough.wrapT=THREE.RepeatWrapping;rough.repeat.set(100,100);rough.anisotropy=8;
+ land.material=new THREE.MeshStandardMaterial({color:'#ffffff',normalMap:tex,roughnessMap:rough,roughness:1,metalness:0,vertexColors:true});
+ geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*3),3))}
+
+// --- ASFALT YOL MESH ---
+const ROAD_W=10.6,ROAD_SEG=130,ROAD_LEN=260;
+const roadGeo=new THREE.BufferGeometry();
+const rPos=new Float32Array((ROAD_SEG+1)*2*3);
+const rUv=new Float32Array((ROAD_SEG+1)*2*2);
+const rIdx=[];
+for(let i=0;i<ROAD_SEG;i++){
+ const a=i*2,b=a+1,c=a+2,d=a+3;
+ rIdx.push(a,c,b,b,c,d);
+}
+roadGeo.setAttribute('position',new THREE.BufferAttribute(rPos,3));
+roadGeo.setAttribute('uv',new THREE.BufferAttribute(rUv,2));
+roadGeo.setIndex(rIdx);
+
+const asphaltTex=(()=>{
+ const cv=document.createElement('canvas');cv.width=256;cv.height=256;const k=cv.getContext('2d');
+ k.fillStyle='#2a2c30';k.fillRect(0,0,256,256);
+ for(let i=0;i<6000;i++){
+  const v=32+Math.floor(Math.random()*30);
+  k.fillStyle=`rgb(${v},${v},${v+2})`;
+  k.fillRect(Math.random()*256,Math.random()*256,2,2);
+ }
+ k.fillStyle='#d8dce2';k.fillRect(10,0,6,256);k.fillRect(240,0,6,256);
+ k.fillStyle='#e5c158';
+ for(let y=12;y<256;y+=64)k.fillRect(125,y,6,34);
+ const t=new THREE.CanvasTexture(cv);
+ t.wrapS=THREE.ClampToEdgeWrapping;t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
+ return t;
+})();
+
+const roadMat=new THREE.MeshStandardMaterial({
+ map:asphaltTex,roughness:.88,metalness:.05,
+ polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2
+});
+const roadMesh=new THREE.Mesh(roadGeo,roadMat);
+roadMesh.receiveShadow=true;roadMesh.frustumCulled=false;
+S.add(roadMesh);
+
+let rLastZ=null;
+function updateRoad(cz){
+ const baseZ=Math.floor(cz/2)*2;
+ if(baseZ===rLastZ)return;rLastZ=baseZ;
+ const startZ=baseZ-50,step=ROAD_LEN/ROAD_SEG;
+ const p=roadGeo.attributes.position,uv=roadGeo.attributes.uv;
+ for(let i=0;i<=ROAD_SEG;i++){
+  const rz=startZ+i*step;
+  const rx=roadX(rz);
+  const ry=h(rx,rz)+.08;
+  const o=i*2;
+  p.setXYZ(o,rx-ROAD_W/2,ry,rz);
+  p.setXYZ(o+1,rx+ROAD_W/2,ry,rz);
+  const vCoord=rz/14;
+  uv.setXY(o,0,vCoord);
+  uv.setXY(o+1,1,vCoord);
+ }
+ p.needsUpdate=true;uv.needsUpdate=true;
+ roadGeo.computeVertexNormals();
+}
+
+let lx,lz;
+function terrain(x,z){const cx=Math.round(x/3)*3,cz=Math.round(z/3)*3;if(cx===lx&&cz===lz)return;lx=cx;lz=cz;
+ land.position.set(cx,0,cz);const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++)p.setY(i,h(p.getX(i)+cx,p.getZ(i)+cz));p.needsUpdate=true;geo.computeVertexNormals();
+ const col=geo.attributes.color;
+ for(let i=0;i<p.count;i++){const X=p.getX(i)+cx,Z=p.getZ(i)+cz;
+  const d=(h(X+3,Z)+h(X-3,Z)+h(X,Z+3)+h(X,Z-3))/4-p.getY(i);
+  const ao=Math.max(.45,Math.min(1.12,1-d*.9));
+  let r,g,b;
+  if(snowMap){r=.88;g=.93;b=.98}
+  else{r=.54;g=.38;b=.22}
+  col.setXYZ(i,r*ao,g*ao,b*ao)}
+ col.needsUpdate=true}
+
+const blob=(p,w,d,y)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));m.rotation.x=-Math.PI/2;m.scale.set(w,d,1);m.position.y=y;p.add(m)};
+const trees=[];
+for(let i=0;i<110;i++){const t=new THREE.Group();mesh(new THREE.CylinderGeometry(.2,.3,1.2,5),'#4a2f1c',t,0,.6,0);
+ const crown=mesh(new THREE.ConeGeometry(1.3,3.4,6),i%3?'#2f5238':'#4d6b35',t,0,2.8,0);
+ const cap=mesh(new THREE.ConeGeometry(1.12,1.5,6),'#eef6ff',t,0,3.8,0);cap.visible=false;t.userData.cap=cap;
+ blob(t,1.2,1.2,.28);S.add(t);trees.push(t)}
+function place(t,x,z){t.position.set(x,h(x,z)-.2,z)}
+
+function jeep(col){const g=new THREE.Group();g.rotation.order='YXZ';
+ mesh(box(2,.45,3.8),col,g,0,.85,0);mesh(box(1.8,.2,1.3),col,g,0,1.15,1.1);
+ mesh(box(1.6,.5,1.5),'#1d2b3a',g,0,1.33,-.35);mesh(box(1.5,.12,1.1),col,g,0,1.63,-.45);
+ mesh(box(.3,.03,1.3),'#fff',g,0,1.27,1.1);mesh(box(.3,.03,1.1),'#fff',g,0,1.71,-.45);
+ for(const x of[-.55,-.18,.18,.55])mesh(box(.24,.2,.18),'#fff3a0',g,x,1.8,.05);
+ for(const x of[-.7,.7]){mesh(box(.12,.4,.15),'#222',g,x,1.25,-1.7);mesh(box(.45,.15,.08),'#fff8d0',g,x,.9,1.92);mesh(box(.5,.15,.08),'#e22',g,x,.9,-1.92)}
+ mesh(box(2.1,.1,.5),'#222',g,0,1.48,-1.75);
+ g.w=[];for(const x of[-1.1,1.1])for(const z of[-1.25,1.25]){const w=new THREE.Group();w.position.set(x,.6,z);
+  const a=mesh(new THREE.CylinderGeometry(.6,.6,.45,10),'#1b1b1b',w,0,0,0);a.rotation.z=Math.PI/2;
+  mesh(box(.48,.7,.16),'#bbb',w,0,0,0);g.add(w);g.w.push(w)}
+ blob(g,1.5,2.3,.15);S.add(g);return g}
+const me=jeep('#e06a1f'),ai=jeep('#2f78bd');
+const gate=new THREE.Group();for(const x of[-7,7])mesh(box(.5,6,.5),'#fff',gate,x,3,0);mesh(box(14.5,1.2,.3),'#d33',gate,0,6,0);S.add(gate);
+// Yarış bariyerleri: her parça yolun gerçek 3B eğimine göre hizalanır.
+const raceBarriers=new THREE.Group();
+const barrierGeo=box(.32,.82,1);
+const barrierMats=[mat('#d33b32'),mat('#f0f0e8')];
+const postGeo=box(.38,1.05,.38),postMat=mat('#555b63');
+function rebuildRaceBarriers(){
+ raceBarriers.clear();
+ for(const side of [-1,1])for(let z=-8,i=0;z<516;z+=7.2,i++){
+  const z1=z,z2=z+7.2;
+  const x1=roadX(z1)+side*5.85,x2=roadX(z2)+side*5.85;
+  const y1=h(roadX(z1),z1)+.08,y2=h(roadX(z2),z2)+.08;
+  const start=new THREE.Vector3(x1,y1+.48,z1),end=new THREE.Vector3(x2,y2+.48,z2);
+  const delta=end.clone().sub(start),length=delta.length();
+  const rail=new THREE.Mesh(barrierGeo,barrierMats[i%2]);
+  rail.position.copy(start).add(end).multiplyScalar(.5);
+  rail.scale.z=length;
+  rail.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),delta.normalize());
+  rail.castShadow=true;raceBarriers.add(rail);
+  for(const [px,py,pz] of [[x1,y1,z1],[x2,y2,z2]]){
+   const post=new THREE.Mesh(postGeo,postMat);post.position.set(px,py+.52,pz);post.castShadow=true;raceBarriers.add(post);
+  }
+ }
+}
+rebuildRaceBarriers();S.add(raceBarriers);raceBarriers.visible=false;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+S.traverse(o=>{if(o.isMesh&&o!==land&&o!==roadMesh&&o.material.isMeshLambertMaterial)o.castShadow=true});land.receiveShadow=true;
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;
+Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:120});sun.shadow.camera.updateProjectionMatrix();S.add(sun.target);
+trees.forEach(t=>{const m=t.children[1].material;m.onBeforeCompile=sh=>{
+ sh.vertexShader='varying vec3 vW;\n'+sh.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n vW=(modelMatrix*vec4(transformed,1.)).xyz;');
+ sh.fragmentShader='varying vec3 vW;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n float b=pow(max(dot(normalize(vW-cameraPosition),normalize(vec3(30.,25.,20.))),0.),3.);gl_FragColor.rgb+=vec3(.45,.5,.08)*(.08+b*.7);')}});
+
+const PN=300,pp=new Float32Array(PN*3).fill(-99),pc=new Float32Array(PN*3),pv=[];let pi=0,em=0;
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,3));
+const dot=document.createElement('canvas');dot.width=dot.height=32;{const k=dot.getContext('2d'),q=k.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff');q.addColorStop(1,'#fff0');k.fillStyle=q;k.fillRect(0,0,32,32)}
+const dotTex=new THREE.CanvasTexture(dot);
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.9,map:dotTex,vertexColors:true,transparent:true,opacity:.7,depthWrite:false}));pts.frustumCulled=false;S.add(pts);
+function dust(dt){const s=Math.sin(a),c=Math.cos(a),wet=h(x,z)<-2,onRoad=roadBlend(x,z)>.35;
+ const onIce=snowMap&&wet;
+ em+=dt*Math.min(Math.abs(v),16)*(onIce?5:onRoad?2:7);
+ for(;em>=1;em--){const i=pi++%PN,e=Math.random()<.5?-1.1:1.1;
+  pp.set([x+c*e-s*1.4,wet?-1.8:h(x,z)+.3,z-s*e-c*1.4],i*3);
+  pc.set(onIce?[.85,.96,1]:wet?[.8,.9,1]:onRoad?[.6,.6,.62]:snowMap?[.95,.98,1]:[.75,.55,.35],i*3);
+  pv[i]=[Math.random()*2-1-s*v*.15,(onIce?1.2:wet?4:1)+Math.random()*2,Math.random()*2-1-c*v*.15,onIce?-2:wet?-12:-1,1]}
+ pv.forEach((p,i)=>{p[4]-=dt;p[1]+=p[3]*dt;for(let k=0;k<3;k++)pp[i*3+k]+=p[k]*dt;if(p[4]<0)pp[i*3+1]=-99});
+ pg.attributes.position.needsUpdate=pg.attributes.color.needsUpdate=true}
+
+const SN=450,sp=new Float32Array(SN*3);
+for(let i=0;i<SN;i++){sp[i*3]=Math.random()*120-60;sp[i*3+1]=Math.random()*35;sp[i*3+2]=Math.random()*120-60}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const snowPts=new THREE.Points(sg,new THREE.PointsMaterial({color:'#ffffff',size:.45,map:dotTex,transparent:true,opacity:.8,depthWrite:false}));
+snowPts.visible=false;S.add(snowPts);
+
+const rays=[];{const cv=document.createElement('canvas');cv.width=4;cv.height=128;const k=cv.getContext('2d'),q=k.createLinearGradient(0,0,0,128);q.addColorStop(0,'#000');q.addColorStop(.5,'#fff');q.addColorStop(1,'#000');k.fillStyle=q;k.fillRect(0,0,4,128);
+ const m=new THREE.MeshBasicMaterial({color:'#ffc070',map:new THREE.CanvasTexture(cv),transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}),up=new THREE.Vector3(0,1,0),d=new THREE.Vector3(30,25,20).normalize();
+ for(let i=0;i<14;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.5+Math.random(),1+Math.random()*1.5,36,8,1,true),m);r.quaternion.setFromUnitVectors(up,d);r.userData=[Math.random()*90,Math.random()*90];S.add(r);rays.push(r)}}
+const wrap=(o,p)=>p+((((o-p)%90)+135)%90)-45;
+
+// Su ve Buz Yüzeyi
+const water=new THREE.Reflector(new THREE.PlaneGeometry(300,300),{textureWidth:512,textureHeight:512,color:0x6f8890,clipBias:.003});
+water.rotation.x=-Math.PI/2;water.position.y=-2;S.add(water);
+
+const iceTex=(()=>{
+ const cv=document.createElement('canvas');cv.width=256;cv.height=256;const k=cv.getContext('2d');
+ k.fillStyle='#4f8fb8';k.fillRect(0,0,256,256);
+ for(let i=0;i<45;i++){
+  k.fillStyle=i%2?'rgba(32,82,118,0.28)':'rgba(145,208,238,0.22)';
+  k.beginPath();k.arc(Math.random()*256,Math.random()*256,12+Math.random()*28,0,6.283);k.fill();
+ }
+ for(let i=0;i<36;i++){
+  k.strokeStyle='rgba(225,245,255,'+(0.35+Math.random()*0.4)+')';
+  k.lineWidth=1.2+Math.random()*1.4;
+  k.beginPath();
+  let cx=Math.random()*256,cy=Math.random()*256;k.moveTo(cx,cy);
+  for(let j=0;j<4;j++){cx+=Math.random()*60-30;cy+=Math.random()*60-30;k.lineTo(cx,cy)}
+  k.stroke();
+ }
+ const t=new THREE.CanvasTexture(cv);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(22,22);
+ return t;
+})();
+const iceMesh=new THREE.Mesh(
+ new THREE.PlaneGeometry(300,300),
+ new THREE.MeshStandardMaterial({
+  map:iceTex,color:'#79b4d6',roughness:.48,metalness:.06,
+  transparent:false
+ })
+);
+iceMesh.rotation.x=-Math.PI/2;iceMesh.position.y=-1.98;iceMesh.receiveShadow=true;iceMesh.visible=false;
+S.add(iceMesh);
+
+let audioCtx,engineOsc,engineGain,noiseBuf,soundOn=true,hitCd=0,donePlayed=false;
+function ensureAudio(){
+ if(!soundOn)return;
+ if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audioCtx=new AC();
+  engineOsc=audioCtx.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.value=55;
+  const flt=audioCtx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=190;
+  engineGain=audioCtx.createGain();engineGain.gain.value=.001;
+  engineOsc.connect(flt);flt.connect(engineGain);engineGain.connect(audioCtx.destination);engineOsc.start();
+  const len=audioCtx.sampleRate*.4;noiseBuf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  const ch=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1}
+ if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()}
+function playHit(vol=.18){if(!soundOn||!audioCtx||!noiseBuf||hitCd>0)return;hitCd=.18;
+ const src=audioCtx.createBufferSource();src.buffer=noiseBuf;
+ const flt=audioCtx.createBiquadFilter();flt.type='bandpass';flt.frequency.value=240;
+ const g=audioCtx.createGain();g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.22);
+ src.connect(flt);flt.connect(g);g.connect(audioCtx.destination);src.start();src.stop(audioCtx.currentTime+.24)}
+function playWin(){if(!soundOn||!audioCtx)return;
+ [523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='triangle';o.frequency.value=f;const t=audioCtx.currentTime+i*.11;
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.35);
+  o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.36)})}
+function updateAudio(dt,spd,gas,wet,onIce){hitCd=Math.max(0,hitCd-dt);
+ if(!soundOn||!audioCtx||!engineOsc||!engineGain){if(engineGain)engineGain.gain.setTargetAtTime(.0001,audioCtx?.currentTime||0,.08);return}
+ const now=audioCtx.currentTime;
+ engineOsc.frequency.setTargetAtTime(48+spd*3.6+(gas?18:0),now,.08);
+ engineGain.gain.setTargetAtTime(Math.min(.09,.012+spd*.004+(gas?.02:0)),now,.08);
+ if(onIce&&spd>3&&Math.random()<dt*5)playHit(.04);
+ else if(wet&&!onIce&&spd>3&&Math.random()<dt*8)playHit(.05)}
+
+let race=false,raceDifficulty='medium',aiSpeed=0,aiGearDrop=0,collisionCooldown=0,x=0,z=0,a=0,v=0,vx=0,vz=0,az=0,time=0,done='';
+
+// --- ONLINE MULTIPLAYER (PeerJS / WebRTC) ---
+const MP_PREFIX='sakin-offroad-v1-';
+let mpPeer=null,mpConn=null,mpActive=false,mpRole='',mpRoomCode='',mpSendAcc=0;
+let remoteState={x:3.2,z:0,a:0,v:0,onIce:false,done:'',t:0};
+let remoteTarget={x:3.2,z:0,a:0,v:0,onIce:false};
+
+function setMpStatus(txt){$('mpStatus').textContent=txt}
+function updateMpBadge(){
+ const b=$('mpBadge');
+ if(mpActive&&mpConn&&mpConn.open){
+  b.style.display='block';
+  b.textContent='Online • '+mpRoomCode;
+ }else{
+  b.style.display='none';
+ }
+}
+function randomRoomCode(){
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ let s='';for(let i=0;i<5;i++)s+=chars[Math.floor(Math.random()*chars.length)];
+ return s;
+}
+function mpCleanup(){
+ if(mpConn){try{mpConn.close()}catch(e){}mpConn=null}
+ if(mpPeer){try{mpPeer.destroy()}catch(e){}mpPeer=null}
+ mpActive=false;mpRole='';mpRoomCode='';
+ $('mpCodeBox').hidden=true;
+ $('mpRoomActions').hidden=true;
+ $('mpCreateBtn').disabled=false;
+ $('mpJoinBtn').disabled=false;
+ updateMpBadge();
+}
+function mpSend(obj){
+ if(mpConn&&mpConn.open){
+  try{mpConn.send(obj)}catch(e){}
+ }
+}
+function setupMpConn(conn){
+ mpConn=conn;
+ conn.on('open',()=>{
+  mpActive=true;
+  updateMpBadge();
+  $('mpRoomActions').hidden=false;
+  $('mpStartRaceBtn').style.display=mpRole==='host'?'block':'none';
+  setMpStatus(mpRole==='host'?'Arkadaşın bağlandı! Yarışı başlatabilirsin.':'Odaya bağlandın! Ev sahibi yarışı başlatınca başlar.');
+ });
+ conn.on('data',msg=>{
+  if(!msg||typeof msg!=='object')return;
+  if(msg.type==='start'){
+   seed=msg.seed;
+   if(typeof msg.snow==='boolean'&&msg.snow!==snowMap)applyTheme(true);
+   race=true;$('m').textContent='Sakin mod';
+   $('difficultyOverlay').hidden=true;$('mpOverlay').hidden=true;
+   reset(true,mpRole==='host'?-2.2:2.2);
+   setMpStatus('Yarış başladı!');
+  }else if(msg.type==='state'){
+   remoteTarget.x=msg.x;remoteTarget.z=msg.z;remoteTarget.a=msg.a;
+   remoteTarget.v=msg.v;remoteTarget.onIce=!!msg.onIce;
+   remoteState.t=Date.now();
+   if(msg.done&&!done&&race){
+    done='Rakip kazandı!';
+    if(!donePlayed){donePlayed=true;playWin()}
+   }
+  }else if(msg.type==='theme'){
+   if(typeof msg.snow==='boolean'&&msg.snow!==snowMap)applyTheme(true);
+  }
+ });
+ conn.on('close',()=>{
+  setMpStatus('Bağlantı kesildi.');
+  mpCleanup();
+ });
+ conn.on('error',err=>{
+  setMpStatus('Bağlantı hatası: '+(err.message||err.type||'bilinmiyor'));
+ });
+}
+function mpCreateRoom(){
+ if(typeof Peer==='undefined'){setMpStatus('PeerJS yüklenemedi. İnternet bağlantını kontrol et.');return}
+ mpCleanup();
+ const code=randomRoomCode();
+ mpRole='host';mpRoomCode=code;
+ $('mpCreateBtn').disabled=true;
+ setMpStatus('Oda kuruluyor...');
+ mpPeer=new Peer(MP_PREFIX+code);
+ mpPeer.on('open',()=>{
+  $('mpCodeVal').textContent=code;
+  $('mpCodeBox').hidden=false;
+  $('mpRoomActions').hidden=false;
+  $('mpStartRaceBtn').style.display='none';
+  setMpStatus('Oda hazır! Kodu arkadaşına gönder, katılmasını bekle.');
+ });
+ mpPeer.on('connection',conn=>{
+  if(mpConn&&mpConn.open){conn.close();return}
+  setupMpConn(conn);
+ });
+ mpPeer.on('error',err=>{
+  setMpStatus('Hata: '+(err.type==='unavailable-id'?'Kod dolu, tekrar dene.':(err.message||err.type)));
+  $('mpCreateBtn').disabled=false;
+ });
+}
+function mpJoinRoom(){
+ if(typeof Peer==='undefined'){setMpStatus('PeerJS yüklenemedi. İnternet bağlantını kontrol et.');return}
+ const code=$('mpJoinInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(code.length!==5){setMpStatus('Lütfen 5 haneli oda kodunu gir.');return}
+ mpCleanup();
+ mpRole='guest';mpRoomCode=code;
+ $('mpJoinBtn').disabled=true;
+ setMpStatus(code+' odasına bağlanılıyor...');
+ mpPeer=new Peer();
+ mpPeer.on('open',()=>{
+  const conn=mpPeer.connect(MP_PREFIX+code,{reliable:true});
+  setupMpConn(conn);
+ });
+ mpPeer.on('error',err=>{
+  setMpStatus('Odaya bağlanılamadı: '+(err.type==='peer-unavailable'?'Oda bulunamadı.':(err.message||err.type)));
+  $('mpJoinBtn').disabled=false;
+ });
+}
+
+// Şanzıman: Otomatik mod kendi vites değiştirir; manuel modda +/- kullanılır.
+let transmission='auto',gear=2,shiftCooldown=0,dtForShift=0;
+function gearLabel(){return transmission==='auto'?'D · '+(gear-1):String(gear-1)}
+function updateGearUI(){
+ $('tr').textContent='Vites: '+(transmission==='auto'?'Otomatik':'Manuel');
+ $('gear').textContent=gearLabel();
+ $('down').disabled=transmission==='auto';
+ $('up').disabled=transmission==='auto';
+ $('down').style.opacity=$('up').style.opacity=transmission==='auto'?'.38':'1';
+}
+function changeGear(delta){
+ if(transmission!=='manual')return;
+ const next=Math.max(2,Math.min(6,gear+delta));
+ if(next!==gear){gear=next;updateGearUI()}
+}
+function automaticShift(speed){
+ if(transmission!=='auto')return;
+ shiftCooldown=Math.max(0,shiftCooldown-dtForShift);
+ if(shiftCooldown>0)return;
+ const up=[0,0,12,28,48,72,100];
+ const down=[0,0,0,8,22,40,62];
+ if(gear<6&&speed>=up[gear]){gear++;shiftCooldown=1.15;updateGearUI()}
+ else if(gear>2&&speed<=down[gear]){gear--;shiftCooldown=.9;updateGearUI()}
+}
+const vg=document.createElement('div');vg.style.cssText='position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 20px #1a0d2299';document.body.prepend(vg);
+function applyTheme(fromNet){
+ snowMap=!snowMap;$('k').textContent=snowMap?'Çöl harita':'Karlı harita';
+ S.background=snowMap?skyTexSnow:skyTexDesert;S.environment=snowMap?envSnow:envDesert;
+ S.fog.color.set(snowMap?'#c8d8e8':'#e9b48a');S.fog.near=snowMap?45:60;S.fog.far=snowMap?120:140;
+ hemi.color.set(snowMap?'#eef6ff':'#cfe0ff');hemi.groundColor.set(snowMap?'#88a2bd':'#5a3a20');hemi.intensity=snowMap?.72:.45;
+ sun.color.set(snowMap?'#dceeff':'#ffd9a0');sun.intensity=snowMap?.95:.8;
+ rays.forEach(r=>r.material.color.set(snowMap?'#cde4ff':'#ffc070'));
+ if(water.material&&water.material.uniforms&&water.material.uniforms.color)water.material.uniforms.color.value.set(snowMap?0x8fb2c9:0x6f8890);
+ water.visible=!snowMap;
+ iceMesh.visible=snowMap;
+ snowPts.visible=snowMap;
+ trees.forEach(t=>{if(t.userData.cap)t.userData.cap.visible=snowMap});
+ roadMat.color.set(snowMap?'#a8b4c4':'#ffffff');
+ R.domElement.style.filter=snowMap?'contrast(1.06) saturate(.75) brightness(1.06)':'contrast(1.12) saturate(1.2) sepia(.14)';
+ vg.style.boxShadow=snowMap?'inset 0 0 90px 20px #3a5b7c66':'inset 0 0 90px 20px #1a0d2299';
+ lx=null;terrain(x,z);rLastZ=null;updateRoad(z);
+ if(!fromNet&&mpActive&&mpRole==='host')mpSend({type:'theme',snow:snowMap});
+}
+snowMap=true;applyTheme(true);
+
+function reset(keepSeed,startX=0){
+ x=startX;z=0;a=0;v=0;vx=0;vz=0;az=0;time=0;aiSpeed=0;aiGearDrop=0;collisionCooldown=0;done='';donePlayed=false;
+ gear=2;shiftCooldown=0;updateGearUI();lx=null;rLastZ=null;
+ if(!keepSeed)seed=Math.random()*1000;
+ remoteState={x:startX?-startX:3.2,z:0,a:0,v:0,onIce:false,done:'',t:Date.now()};
+ remoteTarget={x:remoteState.x,z:0,a:0,v:0,onIce:false};
+ rebuildRaceBarriers();
+ ai.visible=gate.visible=raceBarriers.visible=!!race;
+ const gz=500,gx=roadX(gz);gate.position.set(gx,h(gx,gz),gz);
+ trees.forEach(t=>{let tx,tz,tries=0;do{tz=Math.random()*160-40;tx=Math.random()*160-80;tries++}while(Math.abs(tx-roadX(tz))<8.2&&tries<12);place(t,tx,tz)});
+ updateRoad(z);
+}
+function startRace(level){
+ raceDifficulty=level;race=true;$('difficultyOverlay').hidden=true;$('m').textContent='Sakin mod';reset();
+}
+$('m').onclick=()=>{
+ ensureAudio();
+ if(race){race=false;$('m').textContent='Yarış modu';$('difficultyOverlay').hidden=true;reset()}
+ else if(mpActive){$('mpOverlay').hidden=false}
+ else{$('difficultyOverlay').hidden=false}
+};
+document.querySelectorAll('.difficulty-card').forEach(card=>{
+ card.addEventListener('click',()=>startRace(card.dataset.difficulty));
+});
+$('cancelRace').onclick=()=>$('difficultyOverlay').hidden=true;
+
+$('mpBtn').onclick=()=>{ensureAudio();$('mpOverlay').hidden=false};
+$('mpCloseBtn').onclick=()=>$('mpOverlay').hidden=true;
+$('mpCreateBtn').onclick=()=>{ensureAudio();mpCreateRoom()};
+$('mpJoinBtn').onclick=()=>{ensureAudio();mpJoinRoom()};
+$('mpLeaveBtn').onclick=()=>{mpCleanup();setMpStatus('Odadan çıkıldı.')};
+$('mpCopyBtn').onclick=()=>{
+ const code=$('mpCodeVal').textContent;
+ if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>setMpStatus('Kod kopyalandı: '+code)).catch(()=>{});
+};
+$('mpStartRaceBtn').onclick=()=>{
+ if(!mpActive||mpRole!=='host')return;
+ const newSeed=Math.random()*1000;
+ seed=newSeed;
+ mpSend({type:'start',seed:newSeed,snow:snowMap});
+ race=true;$('m').textContent='Sakin mod';$('mpOverlay').hidden=true;
+ reset(true,-2.2);
+};
+
+function bindTap(id,fn){
+ const el=$(id);let lastPointer=0;
+ el.style.touchAction='manipulation';
+ el.addEventListener('pointerdown',ev=>{
+  if(ev.pointerType==='mouse'&&ev.button!==0)return;
+  ev.preventDefault();lastPointer=Date.now();fn();
+ });
+ el.addEventListener('click',ev=>{
+  ev.preventDefault();
+  if(Date.now()-lastPointer<700)return;
+  fn();
+ });
+}
+bindTap('tr',()=>{transmission=transmission==='auto'?'manual':'auto';gear=2;shiftCooldown=0;updateGearUI()});
+bindTap('down',()=>changeGear(-1));
+bindTap('up',()=>changeGear(1));
+updateGearUI();
+$('k').onclick=()=>{ensureAudio();applyTheme(false)};
+$('s').onclick=()=>{soundOn=!soundOn;$('s').textContent=soundOn?'Ses: Açık':'Ses: Kapalı';if(soundOn)ensureAudio()};
+for(const id of'lrbg'){const e=$(id),s=n=>ev=>{ev.preventDefault();ensureAudio();K[id]=n;e.classList.toggle('on',!!n)};
+ e.onpointerdown=s(1);e.onpointerup=e.onpointercancel=e.onpointerleave=s(0);e.oncontextmenu=ev=>ev.preventDefault()}
+const keys={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'b',ArrowUp:'g'};
+onkeydown=e=>{if(keys[e.key]){ensureAudio();K[keys[e.key]]=1}};onkeyup=e=>{if(keys[e.key])K[keys[e.key]]=0};
+function pose(j,x,z,a,spin,gy){const s=Math.sin(a),c=Math.cos(a);
+ const y=gy!==undefined?gy:h(x,z);
+ j.position.set(x,y,z);
+ if(gy!==undefined){j.rotation.set(0,a,0)}
+ else{j.rotation.set(-Math.atan((h(x+s,z+c)-h(x-s,z-c))/2),a,Math.atan((h(x+c,z-s)-h(x-c,z+s))/2))}
+ j.w.forEach(w=>w.rotation.x+=spin)}
+const bl=document.createElement('div'),msk='radial-gradient(ellipse at 50% 55%,transparent 30%,#000 80%)';
+bl.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);mask-image:'+msk+';-webkit-mask-image:'+msk;document.body.prepend(bl);
+let last=0;
+function loop(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;dtForShift=dt;
+ const s=Math.sin(a),c=Math.cos(a),groundY=h(x,z);
+ const wet=groundY<-2;
+ const onIce=snowMap&&wet;
+ const onRoad=roadBlend(x,z)>.35;
+ const slope=onIce?0:(h(x+s,z+c)-h(x-s,z-c))/2;
+
+ const baseGasF=onIce?7.5:(onRoad?19:16);
+ const brkF=onIce?2.8:14;
+ const drag=onIce?.09:(onRoad?.5:.7);
+ const steerRate=onIce?2.4:1.8;
+
+ const ratios=[0,0,1.55,1.28,1.05,.86,.72];
+ const limits=[0,0,34,58,86,116,145];
+ if(transmission==='auto')automaticShift(Math.abs(v)*3.6);
+ const ratio=ratios[gear]||1;
+ const speedLimit=limits[gear];
+ const gasF=baseGasF*ratio;
+ if(K.g&&v*3.6>speedLimit)v+=(speedLimit/3.6-v)*Math.min(1,dt*3.5);
+ else v+=((K.g?gasF:0)-(K.b?brkF:0)-slope*9-v*drag)*dt;
+ a+=((K.l?1:0)-(K.r?1:0))*dt*steerRate*Math.max(-1,Math.min(1,v/(onIce?3.5:6)));
+
+ const tvx=Math.sin(a)*v,tvz=Math.cos(a)*v;
+ const grip=onIce?1.15:9.5;
+ const blend=1-Math.exp(-grip*dt);
+ vx+=(tvx-vx)*blend;
+ vz+=(tvz-vz)*blend;
+ x+=vx*dt;z+=vz*dt;
+ if(race){const lateral=x-roadX(z),edge=4.35;if(lateral>edge){x=roadX(z)+edge;vx*=.35;v*=.78;playHit(.12)}else if(lateral< -edge){x=roadX(z)-edge;vx*=.35;v*=.78;playHit(.12)}}
+
+ for(const t of trees){const dx=t.position.x-x,dz=t.position.z-z,d=Math.hypot(dx,dz);
+  if(d<1.6){x-=dx/d*(1.6-d);z-=dz/d*(1.6-d);v*=.9;vx*=.85;vz*=.85;playHit(.22)}
+  if(d>95){const q=a+Math.random()*2-1,r=65+Math.random()*25,tz=z+Math.cos(q)*r;let tx=x+Math.sin(q)*r;
+   if(Math.abs(tx-roadX(tz))<8.2)tx+=tx>=roadX(tz)?8.5:-8.5;place(t,tx,tz)}}
+ pose(me,x,z,a,v*dt/.6,onIce?-1.96:undefined);
+
+ if(race){
+  if(mpActive){
+   if(!done){
+    time+=dt;
+    if(z>=500&&Math.abs(x-roadX(500))<8.5){
+     done='Kazandın! '+time.toFixed(1)+' sn';
+     mpSend({type:'state',x,z,a,v,onIce,done});
+    }
+   }
+   if(done&&!donePlayed){donePlayed=true;playWin()}
+   // Arkadaşın aracını yumuşak enterpolasyonla güncelle
+   const lerp=Math.min(1,dt*14);
+   remoteState.x+=(remoteTarget.x-remoteState.x)*lerp;
+   remoteState.z+=(remoteTarget.z-remoteState.z)*lerp;
+   let da=remoteTarget.a-remoteState.a;
+   while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+   remoteState.a+=da*lerp;
+   remoteState.v=remoteTarget.v;
+   pose(ai,remoteState.x,remoteState.z,remoteState.a,remoteState.v*dt/.6,remoteTarget.onIce?-1.96:undefined);
+   aiSpeed=remoteState.v;
+   // Online çarpışma
+   collisionCooldown=Math.max(0,collisionCooldown-dt);
+   const dx=x-remoteState.x,dz=z-remoteState.z,dist=Math.hypot(dx,dz);
+   if(dist<3.05&&collisionCooldown<=0){
+    const playerClosing=vz-aiSpeed;
+    if(playerClosing>=0){gear=Math.max(2,gear-2);shiftCooldown=2.2;updateGearUI();v*=.62;vx*=.55;vz*=.62}
+    const safeDist=3.06;
+    const nx=dist>0.001?dx/dist:1,nz=dist>0.001?dz/dist:0;
+    x=remoteState.x+nx*safeDist;z=remoteState.z+nz*safeDist;
+    collisionCooldown=1.25;playHit(.32);
+   }
+   // Konum bilgisini ~20 Hz gönder
+   mpSendAcc+=dt;
+   if(mpSendAcc>=0.05){
+    mpSendAcc=0;
+    mpSend({type:'state',x,z,a,v,onIce,done});
+   }
+  }else{
+   if(!done){
+    time+=dt;
+    let rivalPace;
+    if(raceDifficulty==='easy'){rivalPace=Math.min(16,12+time*.45)}
+    else if(raceDifficulty==='hard'){rivalPace=Math.max(0,Math.max(0,vz)-5/3.6);aiSpeed=rivalPace}
+    else{rivalPace=Math.min(23,18+time*.9)}
+    if(raceDifficulty!=='hard')aiSpeed=rivalPace*Math.pow(.82,aiGearDrop);
+    az+=rivalPace*dt;
+    if(z>=500&&Math.abs(x-roadX(500))<8.5){
+     if(raceDifficulty==='hard'){
+      const gapMeters=Math.max(0,500-Math.min(500,az));
+      const gapSeconds=gapMeters/Math.max(1,aiSpeed);
+      done='Kazandın! Rakipten '+gapSeconds.toFixed(1)+' sn önce bitirdin';
+     }else done='Kazandın! '+time.toFixed(1)+' sn';
+    }else if(az>=500)done='Rakip kazandı';
+   }
+   if(done&&!donePlayed){donePlayed=true;playWin()}
+   const aiz=Math.min(az,510),aix=roadX(aiz)+3.2;
+   pose(ai,aix,aiz,0,az<510?.4:0);
+   collisionCooldown=Math.max(0,collisionCooldown-dt);
+   const dx=x-aix,dz=z-aiz,dist=Math.hypot(dx,dz);
+   if(dist<3.05&&collisionCooldown<=0){
+    const playerClosing=vz-aiSpeed;
+    if(playerClosing>=0){
+     gear=Math.max(2,gear-2);shiftCooldown=2.2;updateGearUI();
+     v*=.62;vx*=.55;vz*=.62;
+    }else{
+     aiGearDrop=Math.min(2,aiGearDrop+2);aiSpeed=Math.max(0,aiSpeed-5.5);az=Math.max(0,az-.35);
+    }
+    const safeDist=3.06;
+    const nx=dist>0.001?dx/dist:1,nz=dist>0.001?dz/dist:0;
+    x=aix+nx*safeDist;z=aiz+nz*safeDist;
+    collisionCooldown=1.25;playHit(.32);
+   }
+  }
+ }
+
+ terrain(x,z);
+ updateRoad(z);
+ water.position.set(x,-2,z);
+ iceMesh.position.set(x,-1.98,z);
+ if(wet&&!onIce)v*=1-dt*.8;
+ dust(dt);
+ if(snowMap){const p=sg.attributes.position;
+  for(let i=0;i<SN;i++){p.setY(i,p.getY(i)-dt*7);p.setX(i,p.getX(i)+Math.sin(now*.001+i)*dt*1.2);
+   if(p.getY(i)<h(p.getX(i)+x,p.getZ(i)+z)-2){p.setX(i,x+Math.random()*110-55);p.setY(i,h(x,z)+28+Math.random()*12);p.setZ(i,z+Math.random()*110-55)}}
+  p.needsUpdate=true}
+ rays.forEach(r=>{const X=wrap(r.userData[0],x),Z=wrap(r.userData[1],z);r.position.set(X,h(X,Z)+11,Z)});
+ sun.position.set(x+30,h(x,z)+25,z+20);sun.target.position.set(x,h(x,z),z);
+ const cx=x-Math.sin(a)*9,cz=z-Math.cos(a)*9;
+ const camBaseY=onIce?-1.96:h(x,z);
+ C.position.set(cx,Math.max(camBaseY+4.5,h(cx,cz)+2),cz);C.lookAt(x,camBaseY+1.5,z);
+ const spd=Math.hypot(vx,vz);
+ $('t').textContent=done||(race?'Kapıya '+Math.round(Math.hypot(x-roadX(500),500-z))+' m':Math.round(spd*3.6)+' km/sa'+(onIce?' • BUZ':''));
+ const sp=Math.max(0,Math.min(1,(spd-6)/14));bl.style.opacity=sp;C.fov=65+sp*10;C.updateProjectionMatrix();
+ updateAudio(dt,spd,!!K.g,wet,onIce);
+ R.render(S,C);requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop);
+</script></body></html>
